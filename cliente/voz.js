@@ -76,15 +76,19 @@
     if (!Rec) return Promise.reject(new Error("sem-escuta"));
     Voz.parar();
     return new Promise(function (ok, erro) {
-      var dito = "", falhou = null; rec = new Rec();
+      var dito = "", falhou = null; rec = new Rec(); Voz.outras = [];
       var este = rec;
-      rec.lang = "pt-BR"; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.lang = "pt-BR"; rec.interimResults = true; rec.maxAlternatives = 5;
       rec.onresult = function (e) {
         dito = Array.prototype.map.call(e.results, function (r) { return r[0].transcript; }).join(" ");
+        /* As outras hipóteses do reconhecedor: "atriz" pode ter sido "a três". */
+        if (e.results.length === 1) Voz.outras = Array.prototype.slice.call(e.results[0], 1).map(function (a) { return a.transcript.trim(); }).filter(Boolean);
         if (parcial) parcial(dito);
       };
       rec.onerror = function (e) { falhou = e.error; };
       rec.onend = function () {
+        /* Quando é o navegador que interrompe, e não o app, a pessoa precisa saber. */
+        if (rec === este && falhou === "aborted") falhou = "interrompido";
         if (rec === este) { rec = null; Voz.ouvindo = false; Voz.aoMudar(); }
         if (dito) ok(dito.trim());
         else erro(new Error(falhou || "silencio"));

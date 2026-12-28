@@ -6,15 +6,17 @@
   window.NorteQA = {
     /* Tela aberta: quebra de linha, estouro, alvo e travessão. */
     tela: function (raizes, alvoMin) {
-      var a = [];
+      var a = [], solto = document.documentElement.classList.contains("estreito");
+      /* No modo estreito o texto quebra onde precisar: a medida é a caixa da tela, não a do Figma. */
+      if (solto && document.documentElement.scrollWidth > innerWidth) a.push(["rolagem lateral", document.documentElement.scrollWidth + " em " + innerWidth]);
       raizes.forEach(function (raiz) {
         raiz.querySelectorAll(".tx").forEach(function (t) {
           if (t.closest("[hidden]") || !t._no || !t.offsetParent) return;
           var r = document.createRange(); r.selectNodeContents(t);
           var z = t.getBoundingClientRect().width / t.offsetWidth || 1, h = r.getBoundingClientRect().height / z, w = r.getBoundingClientRect().width / z;
-          var alt = t._alt === undefined ? t._no.h : t._alt;
+          var alt = solto && !t.closest(".e-dentro") ? t.offsetHeight : t._alt === undefined ? t._no.h : t._alt, larg = solto && !t.closest(".e-dentro") ? t.offsetWidth : t._no.w;
           if (h > alt + Math.max(5, parseFloat(getComputedStyle(t.firstElementChild || t).lineHeight) * 0.5)) a.push(["quebra", nome(t), Math.round(h) + " em " + Math.round(alt), t.textContent.slice(0, 40)]);
-          if (w > t._no.w + parseFloat(getComputedStyle(t.firstElementChild || t).fontSize) * 0.32 + 0.5) a.push(["estouro", nome(t), Math.round(w) + " em " + Math.round(t._no.w), t.textContent.slice(0, 40)]);
+          if (w > larg + parseFloat(getComputedStyle(t.firstElementChild || t).fontSize) * 0.32 + 0.5) a.push(["estouro", nome(t), Math.round(w) + " em " + Math.round(larg), t.textContent.slice(0, 40)]);
           if (/[\u2013\u2014]/.test(t.textContent)) a.push(["travessao", nome(t), t.textContent.slice(0, 40)]);
         });
         raiz.querySelectorAll("button,input").forEach(function (b) {

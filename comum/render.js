@@ -70,7 +70,15 @@
     if (no.cl) e.overflow = "hidden";
     (no.c || []).forEach(function (f) { el.appendChild(desenhar(f)); });
     if (no.b) borda(el, no);
+    if (el.tagName === "BUTTON") unir(el);
     return el;
+  }
+
+  /* Botão com mais de um texto: o leitor de tela juntaria tudo numa frase só.
+     A classe põe uma vírgula que existe para ele e não aparece na tela. */
+  function unir(el) {
+    var ts = Array.prototype.filter.call(el.querySelectorAll(".tx"), function (t) { return !t.closest("[aria-hidden]"); });
+    ts.forEach(function (t, i) { t.classList.toggle("une", i < ts.length - 1); });
   }
 
   /* A borda é uma camada à parte. Se fosse border do CSS, deslocaria os
@@ -152,5 +160,5 @@
     if (Math.abs(h - (alvo._alt === undefined ? alvo._no.h : alvo._alt)) > 0.6) { alvo._alt = h; refluir(alvo.parentNode); }
   }
 
-  window.Render = { desenhar: desenhar, trocar: trocar, refluir: refluir, achar: achar, filhos: filhos, escrever: escrever, px: px };
+  window.Render = { unir: unir, desenhar: desenhar, trocar: trocar, refluir: refluir, achar: achar, filhos: filhos, escrever: escrever, px: px };
 })();

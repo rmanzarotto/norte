@@ -73,7 +73,7 @@
         var dep = l && l[1].split(/, botão\.?/)[1];
         if (dep && dep.trim()) el.setAttribute("aria-description", dep.trim());
       }
-      if (pp === "opcao") { el.setAttribute("role", "radio"); el.setAttribute("aria-checked", no.p.Estado === "Escolhido"); el.tabIndex = 0; el.dataset.num = no.p["Número"]; el.setAttribute("aria-label", no.p["Título"] + ". " + no.p["Explicação"]); }
+      if (pp === "opcao") { el.setAttribute("role", "radio"); el.setAttribute("aria-checked", no.p.Estado === "Escolhido"); el.tabIndex = 0; el.dataset.num = no.p["Número"]; el.setAttribute("aria-label", "Opção " + no.p["Número"] + ", " + no.p["Título"] + ". " + no.p["Explicação"]); }
       if (pp === "chave") { el.setAttribute("role", "switch"); el.setAttribute("aria-checked", no.p.Ligado === "Sim"); el.setAttribute("aria-label", no.p["Rótulo"]); }
       if (pp === "voz") { el.setAttribute("aria-label", "Norte diz: " + falaDe(no) + " Tocar repete."); }
       if (pp === "nav") el.setAttribute("aria-label", "Seções do app");
@@ -285,12 +285,15 @@
     aviso.textContent = "Ouvindo";
     Voz.vibrar(60, "o microfone abriu");
     Voz.ouvir(function (t) { if (c.isConnected) R.escrever(c._tx, "\u201C" + t + "\u201D"); }).then(function (t) {
-      fecharFolha(); Voz.bipe(1175, 0.08); if (ao) ao(t); else Nav.entender(t);
+      fecharFolha(); Voz.bipe(1175, 0.08); E.mudo = 0; if (ao) ao(t); else Nav.entender(t, Voz.outras);
     }, function (e) {
       if (/not-allowed|service-not-allowed/.test(e.message)) { fecharFolha(true); E.microfone = false; return Nav.ir("50"); }
       if (/aborted/.test(e.message)) return;
       if (/network|audio-capture|language/.test(e.message)) return escrita(/audio/.test(e.message) ? "Não achei um microfone neste aparelho. Escreva o que você diria." : "O reconhecimento de fala não respondeu. Escreva o que você diria.", ao);
-      fecharFolha(); Nav.dizer("Não ouvi nada. Fale mais perto do aparelho, ou use os botões da tela.", { semTexto: true, semFolha: false }); mostrarFala("Não ouvi nada. Fale mais perto do aparelho, ou use os botões da tela.");
+      /* Palavra de uma sílaba, como "sim" ou "dois", costuma voltar vazia. O
+         microfone reabre sozinho uma vez, com a dica de falar a frase. */
+      if (!E.mudo) { E.mudo = 1; var ali = E.tela, dica = "Não ouvi. Fale a frase inteira, por exemplo: opção dois. Estou ouvindo de novo."; fecharFolha(true); mostrarFala(dica); return Voz.falar(dica).then(function (ok) { if (ok && E.tela === ali) Nav.ouvir(ao); }); }
+      E.mudo = 0; fecharFolha(); Nav.dizer("Não ouvi nada. Fale mais perto do aparelho, ou use os botões da tela.", { semTexto: true, semFolha: false }); mostrarFala("Não ouvi nada. Fale mais perto do aparelho, ou use os botões da tela.");
     });
   };
   function exemplo() {
@@ -338,8 +341,26 @@
   var NUM = { um: 1, uma: 1, primeiro: 1, primeira: 1, dois: 2, duas: 2, segundo: 2, segunda: 2, tres: 3, terceiro: 3, terceira: 3, quatro: 4, quarto: 4, quarta: 4, cinco: 5, quinto: 5, quinta: 5, seis: 6, sexto: 6, sexta: 6 };
   var VAZIAS = /^(o|a|os|as|de|do|da|e|um|uma|para|pra|por|que|em|no|na|me|eu|quero|quer|ao|com|ei|norte|favor)$/;
   function palavras(t) { return norm(t).split(" ").filter(function (p) { return p && !VAZIAS.test(p); }); }
-  Nav.entender = function (dito) {
-    var t = norm(dito).replace(/^(ei |oi |ola )?norte /, ""), f = window.Fluxo.telas[E.tela] || {}, i;
+  function limpa(d) { return norm(d).replace(/^(ei |oi |ola )?norte /, "").replace(/\bna sexta( feira)?$/, "na cesta"); }
+  /* O quanto a tela entende uma frase, sem agir: 2 é comando, opção ou botão
+     daqui; 1 vale no app inteiro; 0 é não entendi. */
+  function entendo(t) {
+    if (/^(voltar|volta|volte|repetir|repita|repete)$/.test(t)) return 2;
+    if (((window.Fluxo.telas[E.tela] || {}).cmds || []).some(function (c) { return c[0].test(t); })) return 2;
+    var m = t.match(/^(?:opcao |numero |a |o |escolho |quero )*(\d|[a-z]+)$/), n = m && (+m[1] || NUM[m[1]]);
+    if (n && opcoes().some(function (x) { return +x._no.p["Número"] === n; })) return 2;
+    if (parecido(t)) return 2;
+    var gs = window.Fluxo.globais; return gs.slice(0, -1).some(function (g) { return g[0].test(t); }) || window.Fluxo.secaoDe(t) ? 1 : 0;
+  }
+  /* Na hora de pagar só vale o que foi ouvido primeiro. */
+  function melhorHipotese(dito, outras) {
+    if (!outras || !outras.length || /^(24|40)$/.test(E.tela)) return dito;
+    var ts = [dito].concat(outras), ns = ts.map(function (x) { return entendo(limpa(x)); }), k = ns.indexOf(2); if (k < 0) k = ns.indexOf(1);
+    return k < 0 ? dito : ts[k];
+  }
+  Nav.entender = function (dito, outras) {
+    dito = melhorHipotese(dito, outras);
+    var t = limpa(dito), f = window.Fluxo.telas[E.tela] || {}, i;
     if (Nav.aoDizer) Nav.aoDizer(dito);
     var naFolha = !folhaEl.hidden && folhaEl.querySelector("button");
     if (naFolha) { var b0 = parecido(t); if (b0) { b0.click(); return true; } fecharFolha(); }

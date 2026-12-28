@@ -91,8 +91,9 @@
   if (cliente) {
     var GRAFO = "1>1b;1b>1c,2;1c>2;2>3;3>4;4>6;5>6;6>33,7,9,13,17,26;7>9,6;8>6;8b>6;9>10,6;10>11,9;11>12,17;12>13,17;12b>9,17;13>12,14;14>12;15>12;16>17;17>18;18>19,20;19>21;20>10,6;21>6,22;22>23,6;23>24,17;24>25,40;25>10,6;26>27,28,29,5,42;27>26;28>26;29>26;30>6,17;31>12,17;32>6;33>34,35,36;34>33;35>36;36>9;37>10;38>13,12;39>17,23;40>24,25;41>25,17;42>26;43>33,26;44>17;45>38,12;46>34,33;47>33;48>4;49>36,9;50>6;51>9;52>33;" +
       "7>8;8>8b;12>12b,16,31,45;12b>13;13>15;22>39;23>39;25>41;3>48;33>46,49;29>47;9>51;6>50,52,30,32;42>43;17>44;20>44;9>37;38>16,45;26>43;10>37";
-    var POR_VOZ = { "7>8": "comandos", "8>8b": "modo experiente", "9>37": "olhar em volta", "10>37": "olhar em volta", "17>44": "ajuda por vídeo", "20>44": "voluntário", "25>41": "conferir a sacola", "26>42": "convidar quem me acompanha", "29>26": "ajustes", "39>23": "caixa", "8>6": "início", "8b>6": "início", "4>6": "" };
-    var EVENTO = { "18>19": 1, "18>20": 1, "19>21": 1, "12>12b": 1, "26>43": 1, "49>36": 1, "33>36": 1, "48>4": 1, "9>10": 1, "10>11": 1, "1b>1c": 1, "24>40": 1, "2>3": 1, "12b>13": 1 };
+    var POR_VOZ = { "7>8": "comandos", "8>8b": "modo experiente", "9>37": "olhar em volta", "10>37": "olhar em volta", "17>44": "ajuda por vídeo", "20>44": "voluntário", "25>41": "conferir a sacola", "26>42": "convidar quem me acompanha", "29>26": "ajustes", "39>23": "caixa", "8>6": "início", "8b>6": "início", "4>6": "",
+      "12>16": "a etiqueta não responde", "38>16": "a etiqueta não responde", "12>31": "a baliza está fraca", "12>45": "peguei o desnatado", "38>45": "peguei o desnatado", "22>39": "só tem autoatendimento", "23>39": "só tem autoatendimento", "33>46": "apagar a lista toda;apagar tudo", "6>32": "esta loja não tem o Norte" };
+    var EVENTO = { "18>19": 1, "18>20": 1, "19>21": 1, "12>12b": 1, "26>43": 1, "49>36": 1, "33>36": 1, "48>4": 1, "9>10": 1, "10>11": 1, "1b>1c": 1, "24>40": 1, "2>3": 1, "12b>13": 1, "13>15": 1, "42>43": 1, "29>47": 1, "9>51": 1, "6>50": 1, "6>52": 1, "6>30": 1 };
     Q.caminhos = async function () {
       var ach = [], conta = { toque: 0, voz: 0, evento: 0, simulado: 0 }, base = Q.rodar(), dest = base.destinos, fim = palcoDeTeste(), sim = {}, ida = {};
       window.Fluxo.simular.forEach(function (s) { sim[s[0]] = 1; });
@@ -101,7 +102,7 @@
         var a = arestas[i], de = a.split(">")[0], pa = a.split(">")[1], como = null;
         if (dest[de] && dest[de][pa]) como = "toque";
         else {
-          N.recomecar(); N.ir(de); if (POR_VOZ[a]) { N.entender(POR_VOZ[a]); await espera(); if (N.E.tela === pa) como = "voz"; }
+          N.recomecar(); N.ir(de); if (POR_VOZ[a]) { for (var pv of POR_VOZ[a].split(";")) { N.entender(pv); await espera(); } if (N.E.tela === pa) como = "voz"; }
           if (!como) { N.recomecar(); N.ir(de); N.entender(N.porCod[pa] && ["6", "9", "17", "22"].indexOf(pa) >= 0 ? { 6: "início", 9: "corredores", 17: "ajuda", 22: "carrinho" }[pa] : "-"); await espera(); if (N.E.tela === pa) como = "voz"; }
           if (!como && EVENTO[a]) como = "evento"; if (!como && sim[pa]) como = "simulado";
         }

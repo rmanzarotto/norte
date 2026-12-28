@@ -9,3 +9,6 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .no[hidden], [hidden] { display: none !important; }
 button.no, a.no, [role="radio"], [role="switch"], [role="tab"] { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Vírgula só para o leitor de tela, entre os textos de um mesmo botão. */
+.une::after { content: "" / ", "; }

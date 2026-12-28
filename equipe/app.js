@@ -60,6 +60,31 @@
       if (n.n === "Avisos") el.setAttribute("aria-haspopup", "dialog"); if (n.n === "Quem está no turno") el.setAttribute("aria-haspopup", "dialog");
     });
     var ls = raiz.querySelectorAll(".linha"); if (ls.length) ls[0].tabIndex = 0;
+    nomes();
+  }
+  /* O que a árvore de acessibilidade do Windows mostrou faltando: linha, tabela
+     e abas sem nome, iniciais lidas antes da pessoa e "Abrir ordem" repetido sem
+     dizer de quê. Os nomes apontam para o texto da tela, então seguem o andamento. */
+  var conta = 0;
+  function marca(el) { if (!el.id) el.id = "n" + (++conta); return el.id; }
+  function nomes() {
+    if (!palco.firstElementChild) return;
+    todos(palco, function (n) { return /^Avatar/.test(n.n); }).forEach(function (e) { e.setAttribute("aria-hidden", "true"); });
+    palco.querySelectorAll("button,[role=cell]").forEach(R.unir);
+    var ts = Array.prototype.slice.call(palco.querySelectorAll("[role=heading]"));
+    palco.querySelectorAll("[role=table],[role=tablist]").forEach(function (t) {
+      var h = ts.filter(function (x) { return x.compareDocumentPosition(t) & 4; }).pop() || ts[0]; if (h) t.setAttribute("aria-labelledby", marca(h));
+    });
+    palco.querySelectorAll("[role=row].linha").forEach(function (l) {
+      l.setAttribute("aria-labelledby", R.filhos(l).filter(function (c) { return !/ação$/.test(c._no.n); }).map(marca).join(" "));
+    });
+    var vezes = {}, bs = Array.prototype.filter.call(palco.querySelectorAll("button"), function (b) { return b._no && /^(Botão|Button) · /.test(b._no.n); });
+    bs.forEach(function (b) { var t = b.textContent; vezes[t] = (vezes[t] || 0) + 1; });
+    bs.forEach(function (b) {
+      if (vezes[b.textContent] < 2 && !b.closest("[role=row]") && !/^(Ver|Ver todas|Abrir ordem|Ver nota|Ver ordem|Adiantar|Conferir agora)$/.test(b.textContent)) return;
+      for (var p = b.parentNode, c = null; p && p !== palco && !c; p = p.parentNode) c = Array.prototype.filter.call(p.querySelectorAll(".tx"), function (t) { return !t.closest("button,[aria-hidden]"); })[0];
+      if (c) b.setAttribute("aria-labelledby", marca(b) + " " + marca(c));
+    });
   }
 
   /* ---------- montar tela ---------- */
@@ -71,6 +96,7 @@
     var ct2 = um(/^Conteúdo$/); if (ct2) { ct2.id = "conteudo"; ct2.setAttribute("role", "main"); ct2.tabIndex = -1; }
     document.title = porCod[c].n.split(" · ")[1] + " · Norte Equipe"; try { history.replaceState(null, "", "#" + c); } catch (e) {}
     var t = todos(el, function (n) { return n.n === "Text · título da página"; })[0]; if (t && E.andou) t.focus({ preventScroll: true });
+    if (window.Estreito) window.Estreito.aplica();
     if (A.aoMudar) A.aoMudar(c);
   }
   function ir(c, recado) {
@@ -127,7 +153,7 @@
     if (!linhas.length) { var p = document.createElement("p"); p.className = "linha vazia"; p.style.top = px(y + 24); p.textContent = "Nada nesta aba agora."; corpo.appendChild(p); }
     rolar(corpo, y + linhas.length * m.h);
   }
-  function rolar(corpo, alto) { var pai = corpo.parentNode, cabe = pai._no.h - corpo._no.y - 1; corpo.style.height = px(cabe); corpo.classList.toggle("rola", alto > cabe + 1); corpo.scrollTop = 0; var cab = um(/^Cabeçalho das colunas/, corpo); corpo.onscroll = cab && function () { cab.style.transform = "translateY(" + Math.max(0, corpo.scrollTop - cab._no.y) + "px)"; }; if (cab) cab.style.transform = ""; }
+  function rolar(corpo, alto) { var pai = corpo.parentNode, cabe = pai._no.h - corpo._no.y - 1; corpo.style.height = px(cabe); corpo.classList.toggle("rola", alto > cabe + 1); corpo.scrollTop = 0; var cab = um(/^Cabeçalho das colunas/, corpo); corpo.onscroll = cab && function () { cab.style.transform = "translateY(" + Math.max(0, corpo.scrollTop - cab._no.y) + "px)"; }; if (cab) cab.style.transform = ""; if (window.Estreito) window.Estreito.aplica(); }
   function abas(ativa) {
     var fs = um(/^Filtros$/); if (!fs) return; var x = 0, larg = fs._no.w, ns = R.filhos(fs).map(function (e) { return e; });
     var nova = ns.map(function (e) {

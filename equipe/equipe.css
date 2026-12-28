@@ -23,3 +23,38 @@ dl { display: grid; grid-template-columns: 120px 1fr; margin: 0 0 16px; border-t
 .fantasma [data-n="Barra fantasma"] { animation: pulsa 1.4s ease-in-out infinite alternate; } @keyframes pulsa { to { opacity: .45; } }
 @media (max-width: 1300px) { .regua .dica { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Tela estreita ou zoom alto: ver estreito.js. Tudo aqui vence a posição que
+   veio do Figma, e nada vale fora da classe. */
+.estreito body { height: auto; min-height: 100vh; }
+.estreito .regua { gap: 8px 12px; } .estreito .regua label { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; } .estreito .regua select { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+.estreito .janela { display: block; overflow: visible; }
+.estreito #mesa { width: 100%; height: auto; zoom: 1; box-shadow: none; }
+.estreito #mesa .no:not(.e-dentro), .estreito #caixa .no:not(.e-dentro) { position: relative; left: auto !important; top: auto !important; right: auto; width: auto !important; height: auto !important; min-width: 0; max-width: 100%; transform: none !important; }
+.estreito .e-pilha { display: flex; flex-direction: column; align-items: stretch; gap: var(--g); padding: var(--pt) var(--px) var(--pb) !important; }
+.estreito .e-pilha > button.no, .estreito .e-pilha > [data-n^="Chip"], .estreito .e-pilha > .e-fixo { align-self: flex-start; }
+.estreito .e-fila { display: flex; flex-flow: row wrap; align-items: center; gap: 8px var(--g); padding: var(--pt) var(--px) var(--pb) !important; }
+.estreito .e-junto { flex: var(--c, 1) 1 var(--b); }
+.estreito button.e-fila { flex-wrap: nowrap; }
+.estreito .e-texto { white-space: normal !important; overflow-wrap: anywhere; }
+.estreito #mesa .no.e-fixo.e-fixo, .estreito #caixa .no.e-fixo.e-fixo { flex: none; }
+.estreito .e-larga { display: none !important; }
+.estreito #mesa .no.e-tira.e-tira { position: absolute; left: 0 !important; top: 0 !important; bottom: 0; }
+.estreito #mesa .no.e-traco.e-traco { width: 100% !important; flex: none; } .estreito #mesa .no.e-folga.e-folga { position: absolute; left: var(--l) !important; width: var(--w) !important; }
+.estreito .e-desliza { overflow-x: auto !important; }
+.estreito .tela, .estreito .rola, .estreito [data-n="Conteúdo"], .estreito [data-n^="Painel"], .estreito [data-n^="Conteúdo do painel"] { overflow: visible !important; }
+.estreito .tela { flex-direction: column; align-items: stretch; } .estreito .tela > * { flex: none; }
+.estreito [data-n="Cabeçalho das colunas"] { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%); }
+.estreito .linha > [data-coluna]:not([data-coluna=""])::before { content: attr(data-coluna) / ""; display: block; flex: 0 0 100%; font: 500 12px/16px Inter, sans-serif; color: #475569; }
+.estreito .vazia { position: static; padding: 16px; }
+.estreito .campo-busca { inset: 0; width: 100% !important; height: 100% !important; } .estreito #achados { width: min(380px, calc(100vw - 48px)); }
+.estreito .relato { position: relative; width: 100% !important; min-height: 120px; }
+.estreito .pe, .estreito dl { flex-wrap: wrap; } .estreito dialog { padding: 16px; }
+@media (max-width: 420px) { .estreito dl { grid-template-columns: 1fr; } .estreito dt { border: 0; padding-bottom: 0; } }
+.estreito #mesa .no.e-fixo.e-fixo, .estreito #caixa .no.e-fixo.e-fixo, .estreito #mesa .no.e-planta.e-planta { width: var(--fw) !important; height: var(--fh) !important; max-width: none; } .estreito #mesa .no.e-traco.e-traco { height: var(--fh) !important; } .estreito #mesa .no.e-tira.e-tira { width: var(--fw) !important; height: auto !important; }
+.estreito [data-n="Busca"] { min-height: 40px; } .estreito [data-n="Busca"] > .e-fixo { pointer-events: none; }
+.estreito #mesa [data-n^="Trilha"].e-pilha, .estreito #mesa [data-n^="Trilha"] .e-pilha:not(button) { flex-flow: row wrap; align-items: center; justify-content: flex-start; padding: 8px !important; gap: 4px; }
+.estreito [data-n^="Trilha"] button.e-pilha { align-items: center; padding: 6px 8px !important; } .estreito #mesa [data-n^="Trilha"] button.e-pilha > * { align-self: center; }
+.estreito [data-n^="Chip"].e-fila { flex-wrap: nowrap; } .estreito [data-n="Turno e busca"] { width: 100% !important; }
+@media (max-width: 480px) { .estreito [data-n="Busca"] { flex-basis: 100%; } }
+@media (min-width: 620px) { .estreito #mesa .linha.e-pilha { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: start; gap: 12px 16px; } }
