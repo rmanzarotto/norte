@@ -23,7 +23,7 @@
   Voz.aoMudar = estado; setInterval(estado, 800);
   Voz.aoVibrar = function (q) { p("vibra").textContent = "Vibrou: " + q + "."; };
   N.aoMudar = function (c) { sel.value = c; p("exemplo").textContent = (F.telas[c] || {}).exemplo || ""; };
-  function escala() { if (innerWidth <= 820) { var z = Math.min(document.documentElement.clientWidth / 390, 1.6); document.documentElement.style.setProperty("--escala", z); document.documentElement.style.setProperty("--alt", innerHeight / z + "px"); } }
+  function escala() { var baixo = innerHeight <= 500; document.documentElement.classList.toggle("baixo", baixo); if (N.cabecalho) N.cabecalho(); if (innerWidth <= 820 || baixo) { /* com zoom alto ou o celular deitado, a altura é que falta */ var z = Math.min(document.documentElement.clientWidth / 390, baixo ? 1 : 1.6); document.documentElement.style.setProperty("--escala", z); document.documentElement.style.setProperty("--alt", innerHeight / z + "px"); } }
   addEventListener("resize", escala); escala();
   document.fonts.load('700 18px "Atkinson Hyperlegible Next"').then(function () { return document.fonts.ready; }).then(N.comecar, N.comecar);
 })();

@@ -201,6 +201,10 @@
     });
     if (f.entrar) f.entrar();
   }
+  /* Em janela baixa (zoom alto, celular deitado) o cabeçalho sai junto com a
+     rolagem, para sobrar tela para o conteúdo. */
+  Nav.cabecalho = function () { topo.style.transform = document.documentElement.classList.contains("baixo") ? "translateY(" + -Math.min(viewport.scrollTop, topo.offsetHeight) + "px)" : ""; };
+  viewport.addEventListener("scroll", Nav.cabecalho, { passive: true });
   function nomeTela(c) { return porCod[c].n.split(" · ").slice(1).join(" · "); }
 
   /* Telas de passagem (espera, escuta, falha, senha) não entram na volta: voltar

@@ -38,7 +38,7 @@
         if (!nome(b) && b.tagName === "BUTTON") nota("sem nome", b.dataset.n);
         var vis = b.querySelector(".tx"); vis = vis && vis.textContent.trim();
         if (b.hasAttribute("aria-label") && vis && !/^[\dA-Z]{1,2}$/.test(vis) && b.dataset.papel !== "voz" && nome(b).toLowerCase().indexOf(vis.toLowerCase()) < 0) nota("rótulo diferente do nome", vis, nome(b));
-        b.scrollIntoView({ block: "nearest", behavior: "instant" });
+        b.scrollIntoView({ block: "nearest", behavior: "instant" }); if (cliente) Nav.cabecalho();
         var q = b.getBoundingClientRect(), zr = z.getBoundingClientRect(); if (cliente && (q.right > zr.right + 1 || q.left < zr.left - 1)) nota("passa da largura", nome(b).slice(0, 40)); var cx = q.left + q.width / 2, cy = q.top + q.height / 2, topo = document.elementFromPoint(cx, cy);
         if (cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight && topo && !b.contains(topo) && !topo.contains(b)) nota("alvo coberto", nome(b).slice(0, 40), topo.dataset.n || topo.className);
         /* limite de componente: 3 para 1, onde a borda é a única pista */
