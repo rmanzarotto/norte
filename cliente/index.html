@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Norte · App Cliente</title>
+<meta name="description" content="Navegável do App Cliente do Norte: compra de supermercado por voz, para quem tem baixa visão ou não enxerga. 57 telas, voz real em português.">
+<meta name="theme-color" content="#1f2168">
+<link rel="icon" href="../comum/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum/base.css"><link rel="stylesheet" href="cliente.css">
+</head>
+<body>
+<div class="palco">
+  <aside class="painel" aria-label="Controles do navegável">
+    <a class="volta-capa" href="../">Norte</a>
+    <h1>App Cliente</h1>
+    <p>Feito para usar sem olhar. Toque duas vezes num espaço vazio da tela, ou aperte <kbd>Ctrl</kbd> <kbd>Espaço</kbd>, e fale.</p>
+    <div class="linha">
+      <button type="button" class="pb forte" data-a="falar">Falar com o Norte</button>
+      <button type="button" class="pb" data-a="voz" aria-pressed="true">Voz ligada</button>
+    </div>
+    <form data-a="escrever"><label for="dito">Ou escreva o que você diria</label>
+      <div class="linha"><input id="dito" autocomplete="off" placeholder="ir para a padaria"><button class="pb" type="submit">Enviar</button></div></form>
+    <p class="estado" data-a="estado"></p>
+    <h2>Nesta tela dá para dizer</h2><p data-a="exemplo"></p>
+    <h2>Vibração e som</h2><p data-a="vibra">Nada até agora.</p>
+    <label for="tela">Ir para uma tela</label><select id="tela"></select>
+    <label for="simula">Simular um acontecimento</label><select id="simula"><option value="">Escolha</option></select>
+    <div class="linha">
+      <button type="button" class="pb" data-a="voltar">Voltar</button>
+      <button type="button" class="pb" data-a="eventos" aria-pressed="true">Avanço sozinho ligado</button>
+      <button type="button" class="pb" data-a="zerar">Recomeçar</button>
+    </div>
+    <p class="nota">A fala e a escuta são do seu navegador. No Chrome, o reconhecimento envia o áudio ao serviço do Google; no produto, isso ficaria no aparelho.</p>
+  </aside>
+  <main class="aparelho" aria-label="App Norte">
+    <div class="fixo fixo-topo"></div>
+    <div class="viewport"></div>
+    <div class="fixo fixo-base"></div>
+    <div class="folha" role="group" aria-label="Fala com o Norte" hidden></div>
+  </main>
+</div>
+<p class="dica-voz" hidden>Toque na tela para ouvir o Norte</p>
+<div id="aviso" class="so-leitor" role="status" aria-live="polite"></div>
+<script src="dados.js"></script><script src="../comum/render.js"></script><script src="voz.js"></script><script src="lojas.js"></script><script src="nav.js"></script><script src="fluxo.js"></script><script src="painel.js"></script><script src="../comum/qa.js"></script><script src="../comum/bateria.js"></script>
+</body>
+</html>

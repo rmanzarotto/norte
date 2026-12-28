@@ -1,0 +1,11 @@
+/* O que o renderizador precisa e o que as duas superfícies dividem. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+.no { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.no svg { display: block; }
+.tx { font-kerning: auto; }
+.borda { position: absolute; pointer-events: none; box-sizing: border-box; }
+.no[hidden], [hidden] { display: none !important; }
+button.no, a.no, [role="radio"], [role="switch"], [role="tab"] { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
