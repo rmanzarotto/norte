@@ -416,21 +416,24 @@
   }
 
   /* ---------- entradas ---------- */
-  document.querySelector(".aparelho").addEventListener("click", function (e) {
+  /* O toque é ouvido no documento. Ouvido na moldura, o NVDA dizia "clicável" numa parada só dele. */
+  var aparelho = document.querySelector(".aparelho");
+  document.addEventListener("click", function (e) {
+    if (!aparelho.contains(e.target)) return;
+    if (topo.contains(e.target)) { if (Voz.solta) Voz.solta(); } else if (viewport.contains(e.target)) vazio(e);
     var b = e.target.closest("button"); if (!b || !b.dataset.papel) return;
-    e.stopPropagation(); acordar(); if (!folhaEl.hidden && !folhaEl.contains(b)) fecharFolha(true);
+    acordar(); if (!folhaEl.hidden && !folhaEl.contains(b)) fecharFolha(true);
     acionar(b);
   });
   /* Toque duplo em qualquer lugar vazio liga o microfone. Na abertura, um só. */
   var ultimo = 0;
-  topo.addEventListener("click", function () { if (Voz.solta) Voz.solta(); });
-  viewport.addEventListener("click", function (e) {
+  function vazio(e) {
     if (e.target.closest("button,input,a")) return;
     var agora = Date.now(), duplo = agora - ultimo < 450; ultimo = agora;
     if (Voz.solta) { ultimo = 0; Voz.solta(); return; }
     if (E.tela === "40") return;
     if (duplo || E.tela === "1") { ultimo = 0; Nav.ouvir(); }
-  });
+  }
   function acordar() { if (Voz.bloqueada && Voz.pendente) { Voz.bloqueada = false; Voz.pendente = null; } }
   ["pointerdown", "keydown"].forEach(function (ev) {
     document.addEventListener(ev, function (e) {

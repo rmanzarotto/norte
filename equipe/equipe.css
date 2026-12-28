@@ -58,3 +58,4 @@ dl { display: grid; grid-template-columns: 120px 1fr; margin: 0 0 16px; border-t
 .estreito [data-n^="Chip"].e-fila { flex-wrap: nowrap; } .estreito [data-n="Turno e busca"] { width: 100% !important; }
 @media (max-width: 480px) { .estreito [data-n="Busca"] { flex-basis: 100%; } }
 @media (min-width: 620px) { .estreito #mesa .linha.e-pilha { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: start; gap: 12px 16px; } }
+@media (hover: none) { #mesa .linha { cursor: pointer; } }

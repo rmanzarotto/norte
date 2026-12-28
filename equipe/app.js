@@ -356,7 +356,8 @@
   function turno() { var g = escolhas([["Carlos Menezes", "Piso, 14h às 22h"], ["Marcos Silva", "Caixa 4, 14h às 22h"]], E.perfil.i === "CM" ? 0 : 1); abrir("Quem está no turno", "Cada perfil abre só o que usa. O de caixa não abre a vistoria.", [g], [["Trocar de turno", function () { E.perfil = g.valor ? { n: "Marcos Silva", i: "MS", t: "Caixa, 14h às 22h" } : { n: "Carlos Menezes", i: "CM", t: "Piso, 14h às 22h" }; ir("E1", "Turno de " + E.perfil.n + "."); }], ["Sair", function () { A.recomecar(); dizer("Você saiu. O próximo turno começa na fila."); }]]); }
   function avisos() { abrir("Avisos do turno", "", [ficha([["16h41", "A baliza da 3B está com 14% de bateria"], ["14h10", "A baliza da 7A parou de responder"]])], [["Ver as balizas", function () { E.lidos = true; ir("E4"); }], ["Marcar como lidos", function () { E.lidos = true; topo(); }]]); }
 
-  palco.addEventListener("click", function (e) {
+  document.addEventListener("click", function (e) {
+    if (!palco.contains(e.target)) return;
     var b = e.target.closest("button"), l = e.target.closest(".linha");
     if (b && palco.contains(b)) {
       var n = b._no; if (!n) return;

@@ -44,3 +44,5 @@ body { font: 400 16px/24px "Atkinson Hyperlegible Next", sans-serif; color: var(
   .aparelho { border-radius: 0; box-shadow: none; margin: 0 auto; height: var(--alt, 100dvh); zoom: var(--escala, 1); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* No iPhone, área vazia só recebe clique com cursor de ponteiro. */
+@media (hover: none) { .viewport, .fixo-topo { cursor: pointer; } }
