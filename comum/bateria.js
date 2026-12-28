@@ -208,5 +208,11 @@
       fim(); return { frases: FRASES.length, achados: ach };
     };
   }
+  /* As conferências rodam com o App Cliente sozinho, mesmo com o App Equipe
+     aberto em outra aba, e não mandam chamado de teste para a fila dele. */
+  if (window.Nav) ["rodar", "wcag", "caminhos", "frases", "personas"].forEach(function (k) {
+    var f = Q[k]; if (!f) return;
+    Q[k] = function () { var antes = Nav.ensaio, solta = function () { Nav.ensaio = antes; }, r; Nav.ensaio = true; try { r = f.apply(Q, arguments); } catch (e) { solta(); throw e; } if (r && r.then) return r.finally(solta); solta(); return r; };
+  });
   Q.tudo = async function () { var r = { controles: Q.rodar(), wcag: Q.wcag() }; if (Q.caminhos) { r.caminhos = await Q.caminhos(); r.frases = await Q.frases(); } r.personas = await Q.personas(); return r; };
 })();
