@@ -58,6 +58,21 @@
 
   function todos(raiz, fn) { return Array.prototype.filter.call(raiz.querySelectorAll("[data-n]"), function (e) { return fn(e._no, e); }); }
 
+  /* Ordem da ficha de leitura: o estado, o nome com o preço e o resto. */
+  function rotula(b) {
+    var est = [], nome = [], preco = [], resto = [], num = "";
+    b.querySelectorAll(".tx").forEach(function (t) {
+      if (t.closest("[aria-hidden],[hidden]")) return; var n = t._no ? t._no.n : "", s = t.textContent.trim(); if (!s) return;
+      if (/número$/.test(n)) num = "Opção " + s + ", "; else if (/estado em palavra|marca de escolhido/.test(n)) est.push(s.charAt(0) + s.slice(1).toLowerCase()); else if (/preço$/.test(n)) preco.push(s); else if (/nome|título/.test(n)) nome.push(s); else resto.push(s);
+    });
+    var r = est.map(ponto).concat(ponto(num + nome.concat(preco).join(", ")), resto.map(ponto)).filter(function (x) { return x !== "."; }).join(" ");
+    if (b.getAttribute("aria-label") !== r) b.setAttribute("aria-label", r);
+  }
+  new MutationObserver(function () { viewport.querySelectorAll("[data-rotulo]").forEach(rotula); }).observe(viewport, { subtree: true, childList: true, characterData: true });
+  function ponto(t) { t = String(t).trim(); return /[.?!]$/.test(t) ? t : t + "."; }
+  Nav.ponto = ponto;
+  /* O aviso some depois de dito. Parado na página, o leitor o encontrava no fim de toda tela seguinte. */
+  var some; function avisar(t) { clearTimeout(some); aviso.textContent = ""; some = setTimeout(function () { aviso.textContent = t; some = setTimeout(function () { aviso.textContent = ""; }, 5000); }, 60); }
   function semantica(raiz, c) {
     var fic = fichaDe[c], linhas = fic ? fic.l : [];
     function fichaCamada(nome) {
@@ -75,14 +90,21 @@
       }
       if (pp === "opcao") { el.setAttribute("role", "radio"); el.setAttribute("aria-checked", no.p.Estado === "Escolhido"); el.tabIndex = 0; el.dataset.num = no.p["Número"]; el.setAttribute("aria-label", "Opção " + no.p["Número"] + ", " + no.p["Título"] + ". " + no.p["Explicação"]); }
       if (pp === "chave") { el.setAttribute("role", "switch"); el.setAttribute("aria-checked", no.p.Ligado === "Sim"); el.setAttribute("aria-label", no.p["Rótulo"]); }
-      if (pp === "voz") { el.setAttribute("aria-label", "Norte diz: " + falaDe(no) + " Tocar repete."); }
+      if (pp === "voz") { el.setAttribute("aria-label", "Norte diz: " + ponto(falaDe(no)) + " Tocar repete."); }
       if (pp === "nav") el.setAttribute("aria-label", "Seções do app");
       if (pp === "aba" && no.c.some(function (f) { return f.n === "Marca da aba ativa"; })) el.setAttribute("aria-current", "page");
       if (pp === "campo") campo(el, no);
     });
     /* grupos de opção: vizinhas viram um radiogroup nomeado pelo título acima */
     var ops = todos(raiz, function (n, e) { return e.dataset.papel === "opcao"; });
-    if (ops.length) { ops[0].parentNode.setAttribute("role", "radiogroup"); ops[0].parentNode.setAttribute("aria-label", "Opções de " + nomeTela(c)); ops.forEach(function (o, i) { o.setAttribute("aria-posinset", i + 1); o.setAttribute("aria-setsize", ops.length); }); }
+    if (ops.length) {
+      /* O grupo contém só as opções. No pai, ele abraçava a tela inteira e o leitor o dizia antes do título. */
+      var g = document.createElement("div"); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", "Opções");
+      g.setAttribute("aria-owns", ops.map(function (o, i) { o.setAttribute("aria-posinset", i + 1); o.setAttribute("aria-setsize", ops.length); return o.id = "op" + c + "-" + i; }).join(" "));
+      ops[0].before(g);
+    }
+    /* Botão com vários textos é uma parada só no leitor: sem um nome declarado, o NVDA lia cada linha como outro botão. */
+    raiz.querySelectorAll("button:not([aria-label])").forEach(function (b) { if (b.querySelectorAll(".tx").length > 1) { b.dataset.rotulo = "1"; rotula(b); } });
     /* títulos, na ordem da ficha */
     var nivel = 1;
     linhas.forEach(function (li) {
@@ -230,9 +252,9 @@
     if (cartao && !opc.semTexto) {
       var tx = todos(cartao, function (n) { return n.n === "Text · transcrição"; })[0];
       cartao._fala = t; if (norm(tx.textContent) !== norm(t)) R.escrever(tx, t);
-      cartao.setAttribute("aria-label", "Norte diz: " + t + " Tocar repete.");
+      cartao.setAttribute("aria-label", "Norte diz: " + ponto(t) + " Tocar repete.");
     }
-    if (!cartao || opc.anunciar) { aviso.textContent = ""; setTimeout(function () { aviso.textContent = t; }, 60); }
+    if (!cartao || opc.anunciar) avisar(t);
     if (!cartao && !opc.semFolha && opc.anunciar) mostrarFala(t);
     return Voz.falar(t, opc);
   }
@@ -272,7 +294,7 @@
   Nav.perguntar = function (t, botoes) {
     var b = botoes.map(function (x) { return [x[0], function () { fecharFolha(); if (x[1]) x[1](); else Nav.dizer("Certo, nada mudou.", { semTexto: true, semFolha: true }); }, x[2]]; });
     abrirFolha("Falando", t, b); E.pergunta = b;
-    aviso.textContent = t; var p = folhaEl.querySelector("button"); if (p) p.focus({ preventScroll: true });
+    avisar(t); var p = folhaEl.querySelector("button"); if (p) p.focus({ preventScroll: true });
     return Voz.falar(t);
   };
   Nav.fecharFolha = fecharFolha;
@@ -282,7 +304,7 @@
     if (!E.microfone && !ao) { return Nav.perguntar("O microfone está desligado neste modo. Quer ligar?", [["Ligar e falar", function () { E.microfone = true; Nav.ouvir(); }], ["Continuar no toque", null]]); }
     if (!Voz.temEscuta) return escrita("Este navegador não reconhece a fala. Escreva o que você diria.", ao);
     var c = abrirFolha("Ouvindo você", exemplo(), [["Parar de ouvir", function () { Voz.parar(); fecharFolha(); }, "Secundário"]]);
-    aviso.textContent = "Ouvindo";
+    avisar("Ouvindo");
     Voz.vibrar(60, "o microfone abriu");
     Voz.ouvir(function (t) { if (c.isConnected) R.escrever(c._tx, "\u201C" + t + "\u201D"); }).then(function (t) {
       fecharFolha(); Voz.bipe(1175, 0.08); E.mudo = 0; if (ao) ao(t); else Nav.entender(t, Voz.outras);

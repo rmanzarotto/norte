@@ -73,19 +73,26 @@
     palco.querySelectorAll("button,[role=cell]").forEach(R.unir);
     var ts = Array.prototype.slice.call(palco.querySelectorAll("[role=heading]"));
     palco.querySelectorAll("[role=table],[role=tablist]").forEach(function (t) {
-      var h = ts.filter(function (x) { return x.compareDocumentPosition(t) & 4; }).pop() || ts[0]; if (h) t.setAttribute("aria-labelledby", marca(h));
+      var h = ts.filter(function (x) { return x.compareDocumentPosition(t) & 4; }).pop() || ts[0]; if (h && t.getAttribute("aria-label") !== h.textContent) t.setAttribute("aria-label", h.textContent);
     });
     palco.querySelectorAll("[role=row].linha").forEach(function (l) {
-      l.setAttribute("aria-labelledby", R.filhos(l).filter(function (c) { return !/ação$/.test(c._no.n); }).map(marca).join(" "));
+      if (!l.hasAttribute("aria-labelledby")) l.setAttribute("aria-labelledby", R.filhos(l).filter(function (c) { return !/ação$/.test(c._no.n); }).map(marca).join(" "));
     });
     var vezes = {}, bs = Array.prototype.filter.call(palco.querySelectorAll("button"), function (b) { return b._no && /^(Botão|Button) · /.test(b._no.n); });
     bs.forEach(function (b) { var t = b.textContent; vezes[t] = (vezes[t] || 0) + 1; });
+    /* Rótulo direto: o NVDA ignora aria-labelledby que soma o botão com outro texto e dizia só "Aceitar". */
+    function escrito(e) { return Array.prototype.filter.call(e.matches(".tx") ? [e] : e.querySelectorAll(".tx"), function (t) { return !t.closest("[aria-hidden],[hidden]"); }).map(function (t) { return t.textContent.trim(); }).filter(Boolean).join(", "); }
+    function rotula(b, mais) { b.dataset.rotulo = "1"; var t = escrito(b) + (mais ? ", " + escrito(mais) : ""); if (b.getAttribute("aria-label") !== t) b.setAttribute("aria-label", t); }
+    palco.querySelectorAll("[data-rotulo]").forEach(function (b) { b.removeAttribute("aria-label"); });
+    palco.querySelectorAll("button:not([aria-label]),[role=tab]:not([aria-label])").forEach(function (b) { if (escrito(b).indexOf(", ") > 0 && b.querySelectorAll(".tx").length > 1) rotula(b); });
     bs.forEach(function (b) {
       if (vezes[b.textContent] < 2 && !b.closest("[role=row]") && !/^(Ver|Ver todas|Abrir ordem|Ver nota|Ver ordem|Adiantar|Conferir agora)$/.test(b.textContent)) return;
       for (var p = b.parentNode, c = null; p && p !== palco && !c; p = p.parentNode) c = Array.prototype.filter.call(p.querySelectorAll(".tx"), function (t) { return !t.closest("button,[aria-hidden]"); })[0];
-      if (c) b.setAttribute("aria-labelledby", marca(b) + " " + marca(c));
+      if (c) rotula(b, c);
     });
   }
+
+  new MutationObserver(nomes).observe(palco, { subtree: true, childList: true, characterData: true });
 
   /* ---------- montar tela ---------- */
   function montar(c) {
@@ -107,7 +114,7 @@
   A.ir = ir; A.montar = function (c) { E.hist.push(E.tela); montar(c); }; A.voltar = function () { var a = E.hist.pop(); if (a) montar(a); else dizer("Esta é a primeira tela."); };
   A.recomecar = function () { var n = novo(); Object.keys(E).forEach(function (k) { delete E[k]; }); Object.assign(E, n); fechar(); montar("E1"); };
   function dizer(t) {
-    aviso.textContent = ""; setTimeout(function () { aviso.textContent = t; }, 50); brinde.textContent = t; brinde.hidden = false; A.ultimo = t; A.ditos = (A.ditos || 0) + 1;
+    clearTimeout(E.cala); aviso.textContent = ""; E.cala = setTimeout(function () { aviso.textContent = t; E.cala = setTimeout(function () { aviso.textContent = ""; }, 5000); }, 50); brinde.textContent = t; brinde.hidden = false; A.ultimo = t; A.ditos = (A.ditos || 0) + 1;
     clearTimeout(E.some); E.some = setTimeout(function () { brinde.hidden = true; }, Math.max(4000, t.length * 70));
   }
   function topo() {

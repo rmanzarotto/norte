@@ -68,7 +68,7 @@ As 120 ligações têm um acionamento que não depende do menu "Simular um acont
 
 - Nenhuma pessoa cega ou com baixa visão testou o Norte. As pessoas sintéticas são roteiros automáticos e não substituem teste com gente.
 - A auditoria automática cobre parte dos critérios da WCAG. As metas da tabela são metas, e não certificação.
-- Leitor de tela: foi conferido o que o Windows entrega a ele (nome, papel, estado, ordem, foco e avisos) nas 69 telas, com o Chrome. O NVDA, o Narrador, o TalkBack e o VoiceOver não foram ouvidos.
+- Leitor de tela: as 69 telas foram percorridas com o NVDA 2026.3.3 no Chrome, do título ao fim, e o que ele mandou para a voz foi comparado com o texto da tela. O texto acima do título e a navegação do App Equipe só pelo teclado ainda não foram conferidos com ele. O Narrador, o TalkBack e o VoiceOver não foram ouvidos, e quem operou foi um roteiro, não uma pessoa que usa leitor de tela.
 - Fala: as 85 frases passaram pelo reconhecimento do Chrome ditas por duas vozes sintéticas. Sotaque, idade, pressa e o barulho real de uma loja não foram testados.
 - Nenhuma etiqueta NFC nem baliza Bluetooth de verdade foi usada.
 - O App Equipe foi desenhado para tablet deitado. Abaixo de 1180 px, ou com zoom alto, ele empilha o conteúdo até 320 px, sem rolagem lateral. A planta da loja é a exceção: ela rola dentro do próprio quadro.

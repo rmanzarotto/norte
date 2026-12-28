@@ -14,7 +14,7 @@
   function botao(rot) { return A.todos(A.viewport, function (n, e) { return e.dataset.papel === "botao" && A.nomeDe(n) === rot; })[0]; }
   function esconder(el, sim) { if (!el) return; el.hidden = sim !== false; R.refluir(el.parentNode); }
   function cartao(re, titulo, texto) { var c = peca(re); if (!c) return; if (titulo) txt("título", titulo, c); if (texto) txt("texto", texto, c); }
-  function fala(t) { var v = A.todos(A.viewport, function (n, e) { return e.dataset.papel === "voz"; })[0]; if (!v) return; v._fala = t; txt("transcrição", t, v); v.setAttribute("aria-label", "Norte diz: " + t + " Tocar repete."); }
+  function fala(t) { var v = A.todos(A.viewport, function (n, e) { return e.dataset.papel === "voz"; })[0]; if (!v) return; v._fala = t; txt("transcrição", t, v); v.setAttribute("aria-label", "Norte diz: " + N.ponto(t) + " Tocar repete."); }
   function rotulo(el, t) { txt("rótulo", t, el); el._no = Object.assign({}, el._no, { p: Object.assign({}, el._no.p, { "Rótulo": t }) }); }
 
   /* ---------- cesta e lista ---------- */
