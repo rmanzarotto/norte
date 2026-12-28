@@ -219,7 +219,7 @@
     "53": { exemplo: "Esta é uma prancha de referência.", qualquer: function (nome) { N.dizer(nome + "."); } }
   };
   /* o App Equipe deixa a hora gravada enquanto está aberto em outra aba */
-  function equipeAberta() { if (N.ensaio) return false; try { return Date.now() - (+localStorage.getItem("norte-equipe-viva") || 0) < 70000; } catch (e) { return false; } }
+  function equipeAberta() { if (window.Nav.ensaio) return false; try { return Date.now() - (+localStorage.getItem("norte-equipe-viva") || 0) < 70000; } catch (e) { return false; } }
   N.equipeAberta = equipeAberta;
   /* dizer a forma de pagar só escolhe: quem confirma é a pessoa, numa segunda fala */
   function forma(n) { return function () { A.escolher(A.opcoes()[n - 1]); N.dizer(A.nomeDe(A.opcoes()[n - 1]._no) + ", escolhido. Diga pagar para confirmar.", { semTexto: true, semFolha: true }); }; }
@@ -300,7 +300,7 @@
 /* Com o App Equipe aberto em outra aba, o chamado é de verdade: o cliente pede
    aqui e a tela muda quando alguém aceita e encerra lá. */
 (function () {
-  function manda(q) { if (N.ensaio) return; try { localStorage.setItem("norte-cliente", q + "|" + Date.now()); } catch (e) {} }
+  function manda(q) { if (window.Nav.ensaio) return; try { localStorage.setItem("norte-cliente", q + "|" + Date.now()); } catch (e) {} }
   var T = window.Fluxo.telas; T["18"].entrar = function () { manda("chamou"); };
   ["18", "19", "20"].forEach(function (c) { var k = c === "20" ? "Cancelar e tentar depois" : "Cancelar o chamado", f = T[c].botoes[k]; T[c].botoes[k] = function () { manda("cancelou"); f(); }; });
   window.addEventListener("storage", function (e) {
