@@ -4,7 +4,7 @@
 body { font: 400 16px/24px "Atkinson Hyperlegible Next", sans-serif; color: var(--ink); background: #e9e7f1; }
 .palco { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(300px, 380px) auto; gap: 56px; justify-content: center; align-items: center; padding: 24px; }
 .aparelho { position: relative; width: 390px; height: min(844px, calc(100vh - 48px)); background: #fff; overflow: hidden; border-radius: 40px; box-shadow: 0 0 0 10px var(--ink), 0 24px 60px rgba(20, 22, 43, .28); }
-.viewport { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: manipulation; }
+.viewport { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; touch-action: manipulation; }
 .viewport::-webkit-scrollbar { display: none; }
 .tela { position: relative !important; }
 .fixo { position: absolute; left: 0; width: 390px; z-index: 2; background: #fff; }
@@ -39,7 +39,7 @@ body { font: 400 16px/24px "Atkinson Hyperlegible Next", sans-serif; color: var(
 @media (max-width: 820px), (max-height: 500px) {
   .dica-voz:not([hidden]) { display: block; position: fixed; z-index: 9; left: 16px; right: 16px; bottom: calc(88px * var(--escala, 1) + 16px); margin: 0; padding: 16px; border-radius: 16px; background: #14162b; color: #fff; font-weight: 700; text-align: center; pointer-events: none; }
   .baixo .dica-voz:not([hidden]) { max-width: 358px; margin: 0 auto; padding: 8px 16px; bottom: calc(88px * var(--escala, 1) + 8px); }
-  body { background: #fff; overflow: hidden; } .painel { display: none; }
+  html { overscroll-behavior: none; } body { background: #fff; overflow: hidden; overscroll-behavior: none; } .painel { display: none; }
   .palco { display: block; padding: 0; min-height: 0; }
   .aparelho { border-radius: 0; box-shadow: none; margin: 0 auto; height: var(--alt, 100dvh); zoom: var(--escala, 1); }
 }
