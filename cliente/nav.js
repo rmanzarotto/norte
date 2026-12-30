@@ -309,7 +309,9 @@
     Voz.ouvir(function (t) { if (c.isConnected) R.escrever(c._tx, "\u201C" + t + "\u201D"); }).then(function (t) {
       fecharFolha(); Voz.bipe(1175, 0.08); E.mudo = 0; if (ao) ao(t); else Nav.entender(t, Voz.outras);
     }, function (e) {
-      if (/not-allowed|service-not-allowed/.test(e.message)) { fecharFolha(true); E.microfone = false; return Nav.ir("50"); }
+      if (e.message === "sem-toque") { fecharFolha(true); return abrirFolha("Falando", "Toque em falar e diga o que você quer.", [["Falar", function () { fecharFolha(true); Nav.ouvir(ao); }], ["Agora não", function () { fecharFolha(); }]]); }
+      if (/service-not-allowed|nao-abriu/.test(e.message)) return escrita("Este navegador não abriu o reconhecimento de fala. Tente no Safari ou no Chrome, com o ditado do celular ligado. Ou escreva o que você diria.", ao);
+      if (/not-allowed/.test(e.message)) { fecharFolha(true); E.microfone = false; return Nav.ir("50"); }
       if (/aborted/.test(e.message)) return;
       if (/network|audio-capture|language/.test(e.message)) return escrita(/audio/.test(e.message) ? "Não achei um microfone neste aparelho. Escreva o que você diria." : "O reconhecimento de fala não respondeu. Escreva o que você diria.", ao);
       /* Palavra de uma sílaba, como "sim" ou "dois", costuma voltar vazia. O
@@ -487,6 +489,8 @@
   document.addEventListener('touchmove', function (e) {
     if (!dedo || e.touches.length > 1 || !e.cancelable || livre()) return;
     var t = e.touches[0];
+    /* Dedo que treme alguns pixels ainda é toque, e barrar o gesto cancelaria o clique. */
+    if (dedo.vale === null && Math.abs(t.clientX - dedo.x) < 6 && Math.abs(t.clientY - dedo.y) < 6) return;
     if (dedo.vale === null) dedo.vale = rola(e.target, t.clientX - dedo.x, t.clientY - dedo.y);
     if (!dedo.vale) e.preventDefault();
   }, { passive: false });

@@ -20,6 +20,7 @@
   p("zerar").addEventListener("click", function () { N.recomecar(); });
   p("eventos").addEventListener("click", function () { N.E.eventos = !N.E.eventos; this.setAttribute("aria-pressed", N.E.eventos); this.textContent = N.E.eventos ? "Avanço sozinho ligado" : "Avanço sozinho desligado"; if (!N.E.eventos) clearTimeout(N.E.relogio); });
   function estado() { dica.hidden = !Voz.bloqueada; p("estado").textContent = Voz.ouvindo ? "Ouvindo você" : Voz.falando ? "O Norte está falando" : Voz.bloqueada ? "Clique em qualquer lugar para liberar a voz" : /^(18|19|20)$/.test(N.E.tela) && N.equipeAberta() ? "O App Equipe está aberto em outra aba: aceite e encerre o chamado por lá" : ""; }
+  if (Voz.iphone) dica.textContent += " Sem som? Tire o iPhone do silencioso.";
   Voz.aoMudar = estado; setInterval(estado, 800);
   Voz.aoVibrar = function (q) { p("vibra").textContent = "Vibrou: " + q + "."; };
   N.aoMudar = function (c) { sel.value = c; p("exemplo").textContent = (F.telas[c] || {}).exemplo || ""; };
